@@ -38,7 +38,10 @@ canvas {
 }
 
 #gameOver {
-  display: none;
+  <div id="gameOver" style="display:none; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center; z-index:3;">
+  <h1>⚠ SYSTEM FAILURE</h1>
+  <button onclick="restart()">RETRY</button>
+</div>
 }
 
 button {
@@ -56,7 +59,7 @@ button {
 <div id="score">Score: 0</div>
 
 <div id="menu">
-  <h1>🎮 Cryptic Flappy</h1>
+  <h1>Cryptic Flappy</h1>
   <p>Tap to fly • Avoid firewalls</p>
   <button onclick="startGame()">START GAME</button>
 </div>
@@ -240,14 +243,14 @@ function glitchEffect() {
   }, 50);
 }
 
-function endGame() {
+function endGame(document.getElementById("gameOver").style.display = "block";) {
   gameRunning = false;
   glitchSound();
   glitchEffect();
   document.getElementById("gameOver").style.display = "block";
 }
 
-function restart() {
+function restart(document.getElementById("gameOver").style.display = "none";) {
   resetGame();
   loop();
 }
