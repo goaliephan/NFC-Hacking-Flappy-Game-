@@ -28,21 +28,25 @@ canvas {
   z-index: 2;
 }
 
-#gameOver {
+#menu {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  display: none;
   text-align: center;
   z-index: 3;
 }
 
+#gameOver {
+  display: none;
+}
+
 button {
-  padding: 10px 20px;
+  padding: 12px 24px;
   background: black;
   color: #00ff00;
   border: 1px solid #00ff00;
+  cursor: pointer;
 }
 </style>
 </head>
@@ -50,6 +54,11 @@ button {
 <body>
 
 <div id="score">Score: 0</div>
+
+<div id="menu">
+  <h2>> Scanning device...</h2>
+  <button onclick="startGame()">INITIALIZE SYSTEM</button>
+</div>
 
 <div id="gameOver">
   <h1>⚠ SYSTEM FAILURE</h1>
@@ -60,7 +69,7 @@ button {
 <canvas id="game"></canvas>
 
 <script>
-// MATRIX BACKGROUND
+// MATRIX
 const matrixCanvas = document.getElementById("matrix");
 const mtx = matrixCanvas.getContext("2d");
 
@@ -100,16 +109,28 @@ const ctx = canvas.getContext("2d");
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-let bird = { x: 80, y: 200, velocity: 0 };
-let gravity = 0.5;
-let lift = -10;
+let bird, pipes, score, frame, gameRunning;
 
-let pipes = [];
-let frame = 0;
-let score = 0;
-let gameRunning = true;
+const gravity = 0.35; // LOWER = easier
+const lift = -8;
 
-// TAP SOUND
+function startGame() {
+  document.getElementById("menu").style.display = "none";
+  resetGame();
+  loop();
+}
+
+function resetGame() {
+  bird = { x: 80, y: 200, velocity: 0 };
+  pipes = [];
+  score = 0;
+  frame = 0;
+  gameRunning = true;
+  document.getElementById("score").innerText = "Score: 0";
+  document.getElementById("gameOver").style.display = "none";
+}
+
+// SOUND
 function tapSound() {
   const audio = new (window.AudioContext || window.webkitAudioContext)();
   const osc = audio.createOscillator();
@@ -125,7 +146,6 @@ function tapSound() {
   gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.1);
 }
 
-// GLITCH SOUND
 function glitchSound() {
   const audio = new (window.AudioContext || window.webkitAudioContext)();
   const osc = audio.createOscillator();
@@ -134,7 +154,7 @@ function glitchSound() {
   osc.connect(gain);
   gain.connect(audio.destination);
 
-  osc.frequency.setValueAtTime(100, audio.currentTime);
+  osc.frequency.setValueAtTime(120, audio.currentTime);
   osc.frequency.exponentialRampToValueAtTime(20, audio.currentTime + 0.5);
 
   osc.start();
@@ -148,7 +168,7 @@ document.addEventListener("click", () => {
   tapSound();
 });
 
-// GAME LOOP
+// LOOP
 function loop() {
   if (!gameRunning) return;
 
@@ -162,23 +182,25 @@ function loop() {
   ctx.arc(bird.x, bird.y, 10, 0, Math.PI * 2);
   ctx.fill();
 
-  if (frame % 90 === 0) {
+  if (frame % 100 === 0) {
     let top = Math.random() * (canvas.height / 2);
-    let gap = 150;
+    let gap = 170;
     pipes.push({
       x: canvas.width,
       top: top,
-      bottom: canvas.height - top - gap
+      bottom: canvas.height - top - gap,
+      passed: false
     });
   }
 
   pipes.forEach((p) => {
-    p.x -= 3;
+    p.x -= 2.5;
 
     ctx.fillStyle = "#00ff00";
     ctx.fillRect(p.x, 0, 50, p.top);
     ctx.fillRect(p.x, canvas.height - p.bottom, 50, p.bottom);
 
+    // collision
     if (
       bird.x < p.x + 50 &&
       bird.x + 10 > p.x &&
@@ -187,8 +209,10 @@ function loop() {
       endGame();
     }
 
-    if (p.x === bird.x) {
+    // FIXED scoring
+    if (!p.passed && p.x + 50 < bird.x) {
       score++;
+      p.passed = true;
       document.getElementById("score").innerText = "Score: " + score;
     }
   });
@@ -201,7 +225,7 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-// GLITCH EFFECT
+// GLITCH
 function glitchEffect() {
   let i = 0;
   const glitch = setInterval(() => {
@@ -223,18 +247,9 @@ function endGame() {
 }
 
 function restart() {
-  bird.y = 200;
-  bird.velocity = 0;
-  pipes = [];
-  score = 0;
-  frame = 0;
-  gameRunning = true;
-  document.getElementById("score").innerText = "Score: 0";
-  document.getElementById("gameOver").style.display = "none";
+  resetGame();
   loop();
 }
-
-loop();
 </script>
 
 </body>
