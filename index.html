@@ -38,10 +38,13 @@ canvas {
 }
 
 #gameOver {
-  <div id="gameOver" style="display:none; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center; z-index:3;">
-  <h1>⚠ SYSTEM FAILURE</h1>
-  <button onclick="restart()">RETRY</button>
-</div>
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 3;
 }
 
 button {
@@ -250,7 +253,8 @@ function endGame() {
   document.getElementById("gameOver").style.display = "block";
 }
 
-function restart(document.getElementById("gameOver").style.display = "none";) {
+function restart() {
+  document.getElementById("gameOver").style.display = "none";
   resetGame();
   loop();
 }
